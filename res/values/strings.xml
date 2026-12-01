@@ -228,6 +228,7 @@
     <string name="launcher_setup_done">You are all set. Start typing anywhere.</string>
     <string name="onboarding_title">Set up Unexpected Keyboard</string>
     <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_try_title">Try it out</string>
     <string name="onboarding_try_summary">Type in the field below. Every key has extra symbols around it: swipe toward a corner to type them.</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_finish">Start typing</string>

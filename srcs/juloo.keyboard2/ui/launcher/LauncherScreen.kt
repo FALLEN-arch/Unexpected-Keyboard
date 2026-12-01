@@ -327,7 +327,7 @@ private fun OnboardingFlow(
                         text = when (step) {
                             0 -> stringResource(R.string.launcher_step_enable)
                             1 -> stringResource(R.string.launcher_step_select)
-                            else -> stringResource(R.string.launcher_tryhere)
+                            else -> stringResource(R.string.onboarding_try_title)
                         },
                         style = MaterialTheme.typography.headlineSmall,
                     )
