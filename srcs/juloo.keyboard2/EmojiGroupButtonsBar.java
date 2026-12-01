@@ -71,6 +71,8 @@ public class EmojiGroupButtonsBar extends LinearLayout
     if (!(search instanceof android.widget.EditText))
       return;
     android.widget.EditText field = (android.widget.EditText)search;
+    if (field.getText().length() == 0 && !field.hasFocus())
+      return;
     field.setText("");
     field.clearFocus();
     field.setFocusableInTouchMode(false);
