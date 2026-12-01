@@ -146,6 +146,18 @@ public class ExtraKeysPreference extends PreferenceCategory
     }
   }
 
+  /** Public wrapper for the Compose UI. */
+  public static String key_title_of(String name)
+  {
+    return key_title(name, KeyValue.getKeyByName(name));
+  }
+
+  /** Public wrapper for the Compose UI. */
+  public static String key_description_of(Resources res, String name)
+  {
+    return key_description(res, name);
+  }
+
   /** Text that describe a key. Might be null. */
   static String key_description(Resources res, String name)
   {

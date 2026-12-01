@@ -24,9 +24,8 @@ public final class DirectBootAwarePreferences
   }
 
   /* Copy shared preferences to device protected storage. Not using
-   * [Context.moveSharedPreferencesFrom] because the settings activity still
-   * use [PreferenceActivity], which can't work on a non-default shared
-   * preference file. */
+   * [Context.moveSharedPreferencesFrom] because callers already hold an open
+   * [SharedPreferences] instance on the source file. */
   public static void copy_preferences_to_protected_storage(Context context,
       SharedPreferences src)
   {

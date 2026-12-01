@@ -8,6 +8,7 @@
 .DS_Store
 /captures
 /build
+/.kotlin
 # Directory _build is not used anymore
 /_build
 /release

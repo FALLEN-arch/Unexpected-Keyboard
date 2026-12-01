@@ -50,6 +50,8 @@ public final class Config
   public boolean vibrate_custom;
   // Control the vibration if [vibrate_custom] is true.
   public long vibrate_duration;
+  // Play the system keyboard click when a key is pressed.
+  public boolean key_sound;
   public long longPressTimeout;
   public long longPressInterval;
   public boolean keyrepeat_enabled;
@@ -57,6 +59,10 @@ public final class Config
   public int keyboard_rows_height_pixels;
   public int screenHeightPixels;
   public float horizontal_margin;
+  // Percentage of the available width used by the keyboard in one-handed mode.
+  public int one_handed_width;
+  public boolean one_handed_left;
+  public boolean one_handed_right;
   public float key_vertical_margin;
   public float key_horizontal_margin;
   public int labelBrightness; // 0 - 255
@@ -162,6 +168,7 @@ public final class Config
     slide_step_px = slider_sensitivity * swipe_scaling;
     vibrate_custom = _prefs.getBoolean("vibrate_custom", false);
     vibrate_duration = _prefs.getInt("vibrate_duration", 20);
+    key_sound = _prefs.getBoolean("key_sound", false);
     longPressTimeout = _prefs.getInt("longpress_timeout", 600);
     longPressInterval = _prefs.getInt("longpress_interval", 65);
     keyrepeat_enabled = _prefs.getBoolean("keyrepeat_enabled", true);
@@ -186,6 +193,10 @@ public final class Config
     keyboard_rows_height_pixels = (int)(base_height * keyboardHeightPercent / 395);
     horizontal_margin =
       get_dip_pref_oriented(dm, "horizontal_margin", 3, 28);
+    String one_handed_mode = _prefs.getString("one_handed_mode", "off");
+    one_handed_left = "left".equals(one_handed_mode);
+    one_handed_right = "right".equals(one_handed_mode);
+    one_handed_width = Math.max(30, Math.min(100, _prefs.getInt("one_handed_width", 70)));
     double_tap_lock_shift = _prefs.getBoolean("lock_double_tap", false);
     characterSize =
       _prefs.getFloat("character_size", 1.15f)
@@ -257,7 +268,7 @@ public final class Config
     return get_dip_pref(dm, pref_base_name + suffix, def);
   }
 
-  private int getThemeId(Resources res, String theme_name)
+  public static int getThemeId(Resources res, String theme_name)
   {
     int night_mode = res.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
     switch (theme_name)
@@ -285,9 +296,11 @@ public final class Config
       case "gradientpurplepink": return R.style.GradientPurplePink;
       default:
       case "system":
+        // Follow the system accent color (Material You) when available. The
+        // Monet styles fall back to a Light/Dark-like palette below API 31.
         if ((night_mode & Configuration.UI_MODE_NIGHT_NO) != 0)
-          return R.style.Light;
-        return R.style.Dark;
+          return R.style.MonetLight;
+        return R.style.MonetDark;
     }
   }
 

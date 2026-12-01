@@ -173,4 +173,56 @@
     <string name="pref_split_layout_never">Never</string>
     <string name="pref_split_layout_landscape">In landscape orientation</string>
     <string name="pref_split_layout_wide">On wide screens</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_layouts_title">Layouts</string>
+    <string name="settings_search">Search keys</string>
+    <string name="settings_no_results">No matching keys</string>
+    <string name="settings_add_custom_key">Add a custom key</string>
+    <string name="settings_custom_key_label">Key definition</string>
+    <string name="settings_custom_layout_invalid">Invalid layout</string>
+    <string name="settings_clipboard_hint">Clipboard history can also be toggled from the clipboard pane of the keyboard.</string>
+    <string name="dictionaries_title">Dictionaries</string>
+    <string name="dictionaries_device_languages">Your languages</string>
+    <string name="dictionaries_all">All dictionaries</string>
+    <string name="action_back">Back</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_install">Install</string>
+
+    <string name="pref_key_sound">Key click sound</string>
+    <string name="pref_key_sound_summary">Play the system keyboard click when typing</string>
+    <string name="settings_search_settings">Search settings</string>
+    <string name="settings_search_no_results">No matching settings</string>
+
+    <string name="settings_backup_section">Backup &amp; reset</string>
+    <string name="settings_backup_export_title">Export settings</string>
+    <string name="settings_backup_export_summary">Save all preferences to a JSON file</string>
+    <string name="settings_backup_import_title">Import settings</string>
+    <string name="settings_backup_import_summary">Restore preferences from a JSON file</string>
+    <string name="settings_backup_reset_title">Reset settings</string>
+    <string name="settings_backup_reset_summary">Restore every preference to its default value</string>
+    <string name="settings_backup_reset_confirm_title">Reset settings?</string>
+    <string name="settings_backup_reset_confirm_message">Themes, layouts, extra keys and all other preferences will return to their defaults. Downloaded dictionaries are kept.</string>
+    <string name="settings_backup_reset_confirm">Reset</string>
+    <string name="settings_backup_export_done">Settings exported</string>
+    <string name="settings_backup_export_failed">Could not export settings</string>
+    <string name="settings_backup_import_done">Restored %1$d settings</string>
+    <string name="settings_backup_import_failed">Could not read that file</string>
+    <string name="settings_backup_reset_done">Settings reset</string>
+
+    <string name="launcher_setup_title">Get started</string>
+    <string name="launcher_step_enable">Enable the keyboard</string>
+    <string name="launcher_step_enable_summary">Open Android settings and turn on Unexpected Keyboard</string>
+    <string name="launcher_step_select">Select it as your keyboard</string>
+    <string name="launcher_step_select_summary">Pick Unexpected Keyboard from the input method list</string>
+    <string name="launcher_step_on">On</string>
+    <string name="launcher_step_open">Open</string>
+    <string name="launcher_step_choose">Choose</string>
+    <string name="launcher_setup_done">You are all set. Start typing anywhere.</string>
+
+    <string name="pref_one_handed_title">One-handed mode</string>
+    <string name="pref_one_handed_off">Off</string>
+    <string name="pref_one_handed_left">Left hand</string>
+    <string name="pref_one_handed_right">Right hand</string>
+    <string name="pref_one_handed_width_title">Keyboard width in one-handed mode</string>
 </resources>

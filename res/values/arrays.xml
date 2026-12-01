@@ -156,4 +156,14 @@
     <item>landscape</item>
     <item>never</item>
   </string-array>
+  <string-array name="pref_one_handed_entries">
+    <item>@string/pref_one_handed_off</item>
+    <item>@string/pref_one_handed_left</item>
+    <item>@string/pref_one_handed_right</item>
+  </string-array>
+  <string-array name="pref_one_handed_values">
+    <item>off</item>
+    <item>left</item>
+    <item>right</item>
+  </string-array>
 </resources>

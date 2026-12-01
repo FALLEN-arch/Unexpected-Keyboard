@@ -33,6 +33,19 @@ public class CustomExtraKeysPreference extends ListGroupPreference<String>
     setKey(KEY);
   }
 
+  /** Load the list of custom keys for the Compose UI. */
+  public static List<String> load_items(SharedPreferences prefs)
+  {
+    List<String> items = load_from_preferences(KEY, prefs, null, SERIALIZER);
+    return (items != null) ? items : new java.util.ArrayList<String>();
+  }
+
+  /** Save the list of custom keys from the Compose UI. */
+  public static void save_items(SharedPreferences.Editor editor, List<String> items)
+  {
+    save_to_preferences(KEY, editor, items, SERIALIZER);
+  }
+
   public static Map<KeyValue, KeyboardData.PreferredPos> get(SharedPreferences prefs)
   {
     Map<KeyValue, KeyboardData.PreferredPos> kvs =

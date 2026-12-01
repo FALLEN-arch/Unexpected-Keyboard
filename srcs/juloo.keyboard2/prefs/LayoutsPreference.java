@@ -101,11 +101,20 @@ public class LayoutsPreference extends ListGroupPreference<LayoutsPreference.Lay
 
   String label_of_layout(Layout l)
   {
+    return label_of_layout(getContext().getResources(), l);
+  }
+
+  /** Static version of [label_of_layout()] for the Compose UI. */
+  public static String label_of_layout(Resources res, Layout l)
+  {
     if (l instanceof NamedLayout)
     {
       String lname = ((NamedLayout)l).name;
-      int value_i = get_layout_names(getContext().getResources()).indexOf(lname);
-      return value_i < 0 ? lname : _layout_display_names[value_i];
+      int value_i = get_layout_names(res).indexOf(lname);
+      if (value_i < 0)
+        return lname;
+      String[] display_names = res.getStringArray(R.array.pref_layout_entries);
+      return (value_i < display_names.length) ? display_names[value_i] : lname;
     }
     else if (l instanceof CustomLayout)
     {
@@ -115,10 +124,36 @@ public class LayoutsPreference extends ListGroupPreference<LayoutsPreference.Lay
           && !cl.parsed.name.equals(""))
         return cl.parsed.name;
       else
-        return getContext().getString(R.string.pref_layout_e_custom);
+        return res.getString(R.string.pref_layout_e_custom);
     }
     else // instanceof SystemLayout
-      return getContext().getString(R.string.pref_layout_e_system);
+      return res.getString(R.string.pref_layout_e_system);
+  }
+
+  /** Load the configured layouts. Returns the default when nothing is saved.
+      The returned list might be immutable. */
+  public static List<Layout> load_items(SharedPreferences prefs)
+  {
+    return load_from_preferences(KEY, prefs, DEFAULT, SERIALIZER);
+  }
+
+  /** Whether a layout can be removed from the list. */
+  public static boolean can_remove(List<Layout> layouts, Layout value)
+  {
+    return (layouts.size() > 1 && !(value instanceof CustomLayout));
+  }
+
+  /** Static version of [read_initial_custom_layout()] for the Compose UI. */
+  public static String read_initial_custom_layout(Resources res)
+  {
+    try
+    {
+      return Utils.read_all_utf8(res.openRawResource(R.raw.latn_qwerty_us));
+    }
+    catch (Exception _e)
+    {
+      return "";
+    }
   }
 
   @Override
@@ -216,15 +251,7 @@ public class LayoutsPreference extends ListGroupPreference<LayoutsPreference.Lay
       a good default and contains a bit of documentation. */
   String read_initial_custom_layout()
   {
-    try
-    {
-      Resources res = getContext().getResources();
-      return Utils.read_all_utf8(res.openRawResource(R.raw.latn_qwerty_us));
-    }
-    catch (Exception _e)
-    {
-      return "";
-    }
+    return read_initial_custom_layout(getContext().getResources());
   }
 
   class LayoutsAddButton extends AddButton

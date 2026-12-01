@@ -261,6 +261,8 @@ public class Keyboard2View extends View
   private void vibrate()
   {
     VibratorCompat.vibrate(this, _config, VibratorCompat.Mode.TAP);
+    if (_config.key_sound)
+      SoundCompat.play_key_click(this);
   }
 
   @Override
@@ -270,6 +272,18 @@ public class Keyboard2View extends View
     int width = dm.widthPixels;
     _marginLeft = Math.max(_config.horizontal_margin, _insets_left);
     _marginRight = Math.max(_config.horizontal_margin, _insets_right);
+    if (_config.one_handed_left || _config.one_handed_right)
+    {
+      int available = width - (int)_marginLeft - (int)_marginRight;
+      int target = available * _config.one_handed_width / 100;
+      int gap = Math.max(0, available - target);
+      // Keep the keys on the side chosen by the user: shifting the keyboard to
+      // the left means growing the right margin and vice versa.
+      if (_config.one_handed_left)
+        _marginRight += gap;
+      else
+        _marginLeft += gap;
+    }
     _marginBottom = _config.margin_bottom + _insets_bottom;
     _keyWidth = (width - _marginLeft - _marginRight) / _keyboard.keysWidth;
     _tc = new Theme.Computed(_theme, _config, _keyWidth, _keyboard);
