@@ -26,10 +26,17 @@ def getEmojiTestContents():
     return open(INPUT_PATH, mode='r', encoding='UTF-8').read()
 
 
+# Newest emoji version whose glyphs the app assumes devices can render. The
+# Unicode data is ahead of the emoji font shipped on many Android versions, and
+# unsupported glyphs show up as blank cells in the emoji pane. Bump this only
+# together with a device-support check.
+MAX_VERSION = (17, 0)
+
 # Data lines look like:
 #   1F600 ; fully-qualified # 😀 E1.0 grinning face
 # The name after the version token is what users can search for.
 NAME_RE = re.compile(r'^\S+\s+E\d+\.\d+\s+(.*)$')
+VERSION_RE = re.compile(r'E(\d+)\.(\d+)')
 
 
 def emojiNameFromLine(line):
@@ -40,6 +47,13 @@ def emojiNameFromLine(line):
     return match.group(1).strip() if match else ''
 
 
+def emojiVersionFromLine(line):
+    if '#' not in line:
+        return None
+    match = VERSION_RE.search(line.split('#', 1)[1])
+    return (int(match.group(1)), int(match.group(2))) if match else None
+
+
 emoji_list = []
 group_indices = []
 for line in getEmojiTestContents().splitlines():
@@ -47,6 +61,9 @@ for line in getEmojiTestContents().splitlines():
         if len(group_indices) == 0 or len(emoji_list) > group_indices[-1]:
             group_indices.append(len(emoji_list))
     elif not line.startswith('#') and 'fully-qualified' in line:
+        version = emojiVersionFromLine(line)
+        if version is not None and version > MAX_VERSION:
+            continue
         codes = line.split(';')[0].split()
         emoji_list.append((rawEmojiFromCodes(codes), emojiNameFromLine(line)))
 
