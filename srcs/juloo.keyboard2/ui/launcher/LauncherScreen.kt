@@ -12,6 +12,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -40,7 +41,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -92,7 +92,6 @@ import juloo.keyboard2.R
 import juloo.keyboard2.ui.components.AppScaffold
 import juloo.keyboard2.ui.theme.BrandGradient
 import juloo.keyboard2.ui.theme.BrandLimeBright
-import juloo.keyboard2.ui.theme.BrandMint
 import kotlinx.coroutines.delay
 
 private val HeroInk = Color(0xFF101604)
@@ -273,9 +272,19 @@ private fun HeroCard(imeEnabled: Boolean, imeSelected: Boolean) {
 
 @Composable
 private fun StatusChip(label: String, done: Boolean) {
+    val container by animateColorAsState(
+        targetValue = if (done) HeroInk else HeroChipPending,
+        animationSpec = tween(300),
+        label = "chip-container",
+    )
+    val content by animateColorAsState(
+        targetValue = if (done) BrandLimeBright else HeroInk,
+        animationSpec = tween(300),
+        label = "chip-content",
+    )
     Surface(
         shape = CircleShape,
-        color = if (done) HeroInk else HeroChipPending,
+        color = container,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -286,12 +295,12 @@ private fun StatusChip(label: String, done: Boolean) {
                 Modifier
                     .size(7.dp)
                     .clip(CircleShape)
-                    .background(if (done) BrandLimeBright else HeroInkSoft),
+                    .background(content),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = if (done) BrandLimeBright else HeroInk,
+                color = content,
             )
         }
     }
