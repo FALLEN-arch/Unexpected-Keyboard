@@ -341,6 +341,7 @@ public class Keyboard2 extends InputMethodService
     if (_emojiPane != null && v != _emojiPane && _emoji_search_field != null)
     {
       _emoji_search_field.clearFocus();
+      _emoji_search_field.setFocusableInTouchMode(false);
       if (_config != null)
         _config.emoji_search_handler = null;
     }
