@@ -3,7 +3,7 @@
   <!-- Compose paints its own Material 3 colors. This only controls the window
        background shown before the first frame and during activity transitions. -->
   <style name="appTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-    <item name="android:windowBackground">?android:attr/colorBackground</item>
+    <item name="android:windowBackground">#12140D</item>
     <item name="android:statusBarColor">@android:color/transparent</item>
     <item name="android:navigationBarColor">@android:color/transparent</item>
     <item name="android:windowActionModeOverlay">true</item>

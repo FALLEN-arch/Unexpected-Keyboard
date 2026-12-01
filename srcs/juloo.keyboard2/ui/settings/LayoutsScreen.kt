@@ -46,6 +46,7 @@ import juloo.keyboard2.R
 import juloo.keyboard2.Theme
 import juloo.keyboard2.prefs.LayoutsPreference
 import juloo.keyboard2.ui.components.AppScaffold
+import juloo.keyboard2.ui.components.SettingsCard
 import juloo.keyboard2.ui.components.SettingsRow
 import juloo.keyboard2.ui.components.SingleChoiceDialog
 
@@ -114,6 +115,9 @@ fun LayoutsScreen(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 )
             }
+            SettingsCard(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
             matchingLayouts.forEach { (index, layout) ->
                 SettingsRow(
                     title = context.getString(
@@ -166,6 +170,7 @@ fun LayoutsScreen(
                         )
                     },
                 )
+            }
             }
 
             if (matchingLayouts.isEmpty() && !addVisible) {

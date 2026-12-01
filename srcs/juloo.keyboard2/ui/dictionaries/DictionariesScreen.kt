@@ -1,25 +1,45 @@
 package juloo.keyboard2.ui.dictionaries
 
 import android.app.Application
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -65,24 +85,37 @@ fun DictionariesScreen(onBack: () -> Unit) {
         onBack = onBack,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
+                .padding(padding)
+                .verticalScroll(rememberScrollState()),
         ) {
-            item {
-                Text(
-                    text = stringResource(R.string.dictionaries_from_internet),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-                )
-            }
+            Text(
+                text = stringResource(R.string.dictionaries_from_internet),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+            )
             if (deviceLocaleNames.isNotEmpty()) {
-                item {
-                    SectionLabel(stringResource(R.string.dictionaries_device_languages))
+                SectionLabel(stringResource(R.string.dictionaries_device_languages))
+                DictionaryCard {
+                    deviceLocaleNames.forEachIndexed { index, name ->
+                        if (index > 0) RowDivider()
+                        DictionaryRow(
+                            supported = supported,
+                            dictName = name,
+                            installed = installed.contains(name),
+                            pending = pending.contains(name),
+                            onToggle = { viewModel.toggle(name) },
+                        )
+                    }
                 }
-                items(deviceLocaleNames, key = { "device_$it" }) { name ->
+            }
+            SectionLabel(stringResource(R.string.dictionaries_all))
+            DictionaryCard {
+                allNames.forEachIndexed { index, name ->
+                    if (index > 0) RowDivider()
                     DictionaryRow(
                         supported = supported,
                         dictName = name,
@@ -92,23 +125,30 @@ fun DictionariesScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            item {
-                SectionLabel(stringResource(R.string.dictionaries_all))
-            }
-            items(allNames, key = { "all_$it" }) { name ->
-                DictionaryRow(
-                    supported = supported,
-                    dictName = name,
-                    installed = installed.contains(name),
-                    pending = pending.contains(name),
-                    onToggle = { viewModel.toggle(name) },
-                )
-            }
-            item {
-                Spacer(Modifier.size(24.dp))
-            }
+            Spacer(Modifier.size(24.dp))
         }
     }
+}
+
+@Composable
+private fun DictionaryCard(content: @Composable () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+    ) {
+        Column(content = { content() })
+    }
+}
+
+@Composable
+private fun RowDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+    )
 }
 
 @Composable
@@ -128,29 +168,65 @@ private fun DictionaryRow(
     }
     ListItem(
         headlineContent = { Text(displayName) },
-        supportingContent = sizeText?.let { { Text(it) } },
-        trailingContent = {
-            if (pending) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    strokeWidth = 2.dp,
-                )
-            } else {
-                IconButton(onClick = onToggle) {
-                    Icon(
-                        painter = painterResource(
-                            if (installed) R.drawable.ic_delete else R.drawable.ic_download,
-                        ),
-                        contentDescription = stringResource(
-                            if (installed) R.string.action_remove else R.string.action_install,
-                        ),
-                        tint =
-                            if (installed) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        supportingContent = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (sizeText != null) {
+                    Text(sizeText)
+                }
+                if (installed) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Box(
+                            Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary),
+                        )
+                        Text(
+                            text = stringResource(R.string.dictionaries_installed),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             }
         },
+        trailingContent = {
+            AnimatedContent(
+                targetState = if (pending) 0 else if (installed) 1 else 2,
+                transitionSpec = {
+                    (scaleIn(tween(160)) + fadeIn(tween(160))) togetherWith
+                        (scaleOut(tween(120)) + fadeOut(tween(120)))
+                },
+                label = "dictionary-action",
+            ) { state ->
+                when (state) {
+                    0 -> CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.dp,
+                    )
+                    1 -> IconButton(onClick = onToggle) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_delete),
+                            contentDescription = stringResource(R.string.action_remove),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    else -> IconButton(onClick = onToggle) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_download),
+                            contentDescription = stringResource(R.string.action_install),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
 
@@ -158,8 +234,8 @@ private fun DictionaryRow(
 private fun SectionLabel(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
     )
 }

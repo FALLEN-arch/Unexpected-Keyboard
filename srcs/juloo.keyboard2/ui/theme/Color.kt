@@ -1,12 +1,28 @@
 package juloo.keyboard2.ui.theme
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 
 /** Brand colors, derived from the application logo. */
 val BrandLime = Color(0xFF96C00A)
 val BrandInk = Color(0xFF101010)
+
+/* Extended tones for brand moments: hero gradients, status accents and
+   illustrations. They stay outside the Material scheme so dynamic color on
+   Android 12+ still owns the everyday surfaces. */
+val BrandLimeBright = Color(0xFFC8F24C)
+val BrandMint = Color(0xFF35D08E)
+val BrandCoral = Color(0xFFFF6F5E)
+val BrandAmber = Color(0xFFFFC857)
+val BrandSky = Color(0xFF5BC8FF)
+
+/** Signature lime-to-mint sweep, resolved against the composable's size. */
+val BrandGradient = Brush.linearGradient(listOf(BrandLimeBright, BrandMint))
+
+/** Warmer sweep for secondary highlights. */
+val BrandWarmGradient = Brush.linearGradient(listOf(BrandAmber, BrandCoral))
 
 /** Hand-built Material 3 schemes used when dynamic color is unavailable. */
 val BrandLightColorScheme = lightColorScheme(
@@ -19,10 +35,10 @@ val BrandLightColorScheme = lightColorScheme(
     onSecondary = Color(0xFFFFFFFF),
     secondaryContainer = Color(0xFFDFE6C2),
     onSecondaryContainer = Color(0xFF181E08),
-    tertiary = Color(0xFF3A6460),
+    tertiary = Color(0xFF9C4232),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFBCECE6),
-    onTertiaryContainer = Color(0xFF00201D),
+    tertiaryContainer = Color(0xFFFFDAD3),
+    onTertiaryContainer = Color(0xFF3D0700),
     background = Color(0xFFFBFDF3),
     onBackground = Color(0xFF1A1C16),
     surface = Color(0xFFFBFDF3),
@@ -58,10 +74,10 @@ val BrandDarkColorScheme = darkColorScheme(
     onSecondary = Color(0xFF2D3318),
     secondaryContainer = Color(0xFF434A2D),
     onSecondaryContainer = Color(0xFFDFE6C2),
-    tertiary = Color(0xFFA0D0CA),
-    onTertiary = Color(0xFF003734),
-    tertiaryContainer = Color(0xFF1F4E4A),
-    onTertiaryContainer = Color(0xFFBCECE6),
+    tertiary = Color(0xFFFFB4A5),
+    onTertiary = Color(0xFF5D1608),
+    tertiaryContainer = Color(0xFF7D2E20),
+    onTertiaryContainer = Color(0xFFFFDAD3),
     background = Color(0xFF12140D),
     onBackground = Color(0xFFE3E4D8),
     surface = Color(0xFF12140D),

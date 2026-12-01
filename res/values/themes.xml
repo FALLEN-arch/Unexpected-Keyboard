@@ -51,7 +51,7 @@
     <item name="android:forceDarkAllowed">false</item>
     <item name="navigationBarColor">?attr/colorKeyboard</item>
     <item name="windowLightNavigationBar">?attr/android:isLightTheme</item>
-    <item name="keyBorderRadius">5dp</item>
+    <item name="keyBorderRadius">9dp</item>
     <item name="keyBorderWidth">0dp</item>
     <item name="keyBorderWidthActivated">0dp</item>
     <item name="keyBorderWidthAction">?attr/keyBorderWidth</item>
@@ -67,46 +67,45 @@
   </style>
   <style name="Dark" parent="BaseTheme">
     <item name="android:isLightTheme">false</item>
-    <item name="keyBorderRadius">8dp</item>
-    <item name="colorKeyboard">#1b1b1b</item>
-    <item name="colorKey">#333333</item>
-    <item name="colorKeyActivated">#1b1b1b</item>
-    <item name="colorKeyAction">#262626</item>
-    <item name="colorKeySpaceBar">#2b2b2b</item>
-    <item name="keyBorderWidth">1.2dp</item>
+    <item name="keyBorderRadius">12dp</item>
+    <item name="colorKeyboard">#0f110b</item>
+    <item name="colorKey">#23261b</item>
+    <item name="colorKeyActivated">#3e4d14</item>
+    <item name="colorKeyAction">#191c13</item>
+    <item name="colorKeySpaceBar">#1e2117</item>
+    <item name="keyBorderWidth">0dp</item>
     <item name="keyBorderWidthActivated">0dp</item>
     <item name="keyBorderWidthAction">0dp</item>
     <item name="keyBorderWidthSpaceBar">0dp</item>
-    <item name="keyBorderColorBottom">#404040</item>
-    <item name="colorLabel">#ffffff</item>
-    <item name="colorLabelActivated">#3399ff</item>
-    <item name="colorLabelLocked">#33cc33</item>
-    <item name="colorSubLabel">#cccccc</item>
-    <item name="emoji_button_bg" type="color">#202020</item>
-    <item name="emoji_color" type="color">#ffffff</item>
+    <item name="colorLabel">#f4f6e9</item>
+    <item name="colorLabelActivated">#d6f87a</item>
+    <item name="colorLabelLocked">#7bea9a</item>
+    <item name="colorSubLabel">#b6bcab</item>
+    <item name="emoji_button_bg" type="color">#191c13</item>
+    <item name="emoji_color" type="color">#f4f6e9</item>
   </style>
   <style name="Light" parent="BaseTheme">
     <item name="android:isLightTheme">true</item>
-    <item name="keyBorderRadius">8dp</item>
-    <item name="colorKeyboard">#e3e3e3</item>
-    <item name="colorKey">#cccccc</item>
-    <item name="colorKeyActivated">#e3e3e3</item>
-    <item name="colorKeyAction">#d9d9d9</item>
-    <item name="colorKeySpaceBar">#dedede</item>
+    <item name="keyBorderRadius">12dp</item>
+    <item name="colorKeyboard">#e8ebdb</item>
+    <item name="colorKey">#ffffff</item>
+    <item name="colorKeyActivated">#d8e9a5</item>
+    <item name="colorKeyAction">#f1f4e7</item>
+    <item name="colorKeySpaceBar">#f6f8ef</item>
     <item name="keyBorderWidth">0.6dp</item>
     <item name="keyBorderWidthActivated">0dp</item>
     <item name="keyBorderWidthAction">0dp</item>
     <item name="keyBorderWidthSpaceBar">0dp</item>
-    <item name="keyBorderColorLeft">#cccccc</item>
-    <item name="keyBorderColorTop">#eeeeee</item>
-    <item name="keyBorderColorRight">#cccccc</item>
-    <item name="keyBorderColorBottom">#aaaaaa</item>
-    <item name="colorLabel">#000000</item>
-    <item name="colorLabelActivated">#0066cc</item>
-    <item name="colorLabelLocked">#33cc33</item>
-    <item name="colorSubLabel">#333333</item>
-    <item name="emoji_button_bg">#dedede</item>
-    <item name="emoji_color">#000000</item>
+    <item name="keyBorderColorLeft">#e1e4d4</item>
+    <item name="keyBorderColorTop">#ffffff</item>
+    <item name="keyBorderColorRight">#e1e4d4</item>
+    <item name="keyBorderColorBottom">#c7cbb7</item>
+    <item name="colorLabel">#161a0f</item>
+    <item name="colorLabelActivated">#405700</item>
+    <item name="colorLabelLocked">#2e7d32</item>
+    <item name="colorSubLabel">#59604c</item>
+    <item name="emoji_button_bg">#dde1cc</item>
+    <item name="emoji_color">#161a0f</item>
   </style>
   <style name="Black" parent="BaseTheme">
     <item name="android:isLightTheme">false</item>
@@ -217,7 +216,7 @@
   </style>
   <style name="MonetLight" parent="@style/BaseTheme">
     <item name="android:isLightTheme">true</item>
-    <item name="keyBorderRadius">8dp</item>
+    <item name="keyBorderRadius">12dp</item>
     <item name="colorKeyboard">@color/system_neutral1_100</item>
     <item name="colorKey">@color/system_neutral1_50</item>
     <item name="colorKeyActivated">?colorKeyboard</item>
@@ -232,7 +231,7 @@
   </style>
   <style name="MonetDark" parent="@style/BaseTheme">
     <item name="android:isLightTheme">false</item>
-    <item name="keyBorderRadius">8dp</item>
+    <item name="keyBorderRadius">12dp</item>
     <item name="colorKeyboard">@color/system_neutral1_900</item>
     <item name="colorKey">@color/system_neutral1_800</item>
     <item name="colorKeyActivated">?colorKeyboard</item>

@@ -28,8 +28,10 @@ public class EmojiGroupButtonsBar extends LinearLayout
 
   void add_group(int id, String symbol)
   {
-    addView(this.new EmojiGroupButton(getContext(), id, symbol),
-        new LayoutParams(LayoutParams.FILL_PARENT, LayoutParams.WRAP_CONTENT, 1.f));
+    LayoutParams lp = new LayoutParams(LayoutParams.FILL_PARENT, LayoutParams.WRAP_CONTENT, 1.f);
+    int margin = (int)(3 * getResources().getDisplayMetrics().density);
+    lp.setMargins(margin, margin / 2, margin, margin / 2);
+    addView(this.new EmojiGroupButton(getContext(), id, symbol), lp);
   }
 
   EmojiGridView get_emoji_grid()

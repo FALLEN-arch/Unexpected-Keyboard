@@ -119,6 +119,10 @@
     <string name="launcher_sourcecode">This is a free and open source application. You can find the source code or report bugs on GitHub.</string>
     <string name="launcher_tryhere">After enabling, you can try the keyboard here:</string>
     <string name="launcher_tryhere_hint">Try here</string>
+    <string name="launcher_status_enabled">Keyboard enabled</string>
+    <string name="launcher_status_selected">Keyboard selected</string>
+    <string name="launcher_learn_title">Learn the gestures</string>
+    <string name="launcher_tagline">Fast, private typing with a swipe on every key.</string>
     <string name="key_descr_capslock">Caps lock</string>
     <string name="key_descr_compose">Compose</string>
     <string name="key_descr_switch_greekmath">Greek &amp; math symbols</string>
@@ -185,6 +189,7 @@
     <string name="dictionaries_title">Dictionaries</string>
     <string name="dictionaries_device_languages">Your languages</string>
     <string name="dictionaries_all">All dictionaries</string>
+    <string name="dictionaries_installed">Installed</string>
     <string name="action_back">Back</string>
     <string name="action_edit">Edit</string>
     <string name="action_remove">Remove</string>

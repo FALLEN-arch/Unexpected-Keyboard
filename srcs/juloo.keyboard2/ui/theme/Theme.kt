@@ -22,5 +22,10 @@ fun Keyboard2Theme(
         darkTheme -> BrandDarkColorScheme
         else -> BrandLightColorScheme
     }
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = BrandTypography,
+        shapes = BrandShapes,
+        content = content,
+    )
 }

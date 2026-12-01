@@ -6,6 +6,13 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,11 +22,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -40,6 +51,7 @@ import juloo.keyboard2.ui.components.FloatSliderRow
 import juloo.keyboard2.ui.components.IntSliderRow
 import juloo.keyboard2.ui.components.ListPreferenceRow
 import juloo.keyboard2.ui.components.NavRow
+import juloo.keyboard2.ui.components.SettingsCard
 import juloo.keyboard2.ui.components.SettingsRow
 import juloo.keyboard2.ui.components.SettingsSection
 import juloo.keyboard2.ui.components.SwitchRow
@@ -157,7 +169,19 @@ fun SettingsScreen(repo: SettingsRepository, foldableDevice: Boolean) {
         navigate(SettingsPage.ROOT)
     }
 
-    when (page) {
+    AnimatedContent(
+        targetState = page,
+        transitionSpec = {
+            val forward = targetState != SettingsPage.ROOT
+            val enter = slideInHorizontally(tween(260)) { if (forward) it / 4 else -it / 4 } +
+                fadeIn(tween(200))
+            val exit = slideOutHorizontally(tween(260)) { if (forward) -it / 5 else it / 5 } +
+                fadeOut(tween(160))
+            enter togetherWith exit
+        },
+        label = "settings-page",
+    ) { currentPage ->
+    when (currentPage) {
         SettingsPage.ROOT -> SettingsRoot(
             repo = repo,
             values = values,
@@ -211,6 +235,7 @@ fun SettingsScreen(repo: SettingsRepository, foldableDevice: Boolean) {
             query = pageQuery,
             onBack = { navigate(SettingsPage.ROOT) },
         )
+    }
     }
 }
 
@@ -363,8 +388,31 @@ private fun SettingsRoot(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 placeholder = { Text(stringResource(R.string.settings_search_settings)) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { onQueryChange("") }) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.emoji_search_clear),
+                            )
+                        }
+                    }
+                },
                 singleLine = true,
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                ),
             )
 
             if (nestedResults.isNotEmpty()) {
@@ -795,7 +843,13 @@ private fun IntSliderPage(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                 )
             }
-            visibleSettings.forEach { IntSliderSettingRow(repo, values, it) }
+            if (visibleSettings.isNotEmpty()) {
+                SettingsCard(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                ) {
+                    visibleSettings.forEach { IntSliderSettingRow(repo, values, it) }
+                }
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
