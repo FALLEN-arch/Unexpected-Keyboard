@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compact letter layout used while searching emojis. -->
+<keyboard bottom_row="false">
+  <row>
+    <key key0="q"/><key key0="w"/><key key0="e"/><key key0="r"/><key key0="t"/>
+    <key key0="y"/><key key0="u"/><key key0="i"/><key key0="o"/><key key0="p"/>
+  </row>
+  <row>
+    <key key0="a"/><key key0="s"/><key key0="d"/><key key0="f"/><key key0="g"/>
+    <key key0="h"/><key key0="j"/><key key0="k"/><key key0="l"/>
+  </row>
+  <row>
+    <key width="1" key0="backspace" key2="delete"/>
+    <key key0="z"/><key key0="x"/><key key0="c"/><key key0="v"/><key key0="b"/>
+    <key key0="n"/><key key0="m"/>
+    <key width="1" key0="space"/>
+    <key width="1" key0="enter"/>
+  </row>
+</keyboard>

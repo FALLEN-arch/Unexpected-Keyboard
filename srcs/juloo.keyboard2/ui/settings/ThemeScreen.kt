@@ -16,8 +16,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -51,6 +52,7 @@ internal fun theme_label(context: Context, value: String): String {
 fun ThemeScreen(
     repo: SettingsRepository,
     values: Map<String, Any?>,
+    initialQuery: String = "",
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -62,6 +64,12 @@ fun ThemeScreen(
         resources.getStringArray(R.array.pref_theme_entries)
     }
     val current = values.prefString("theme", "system")
+    val needle = initialQuery.trim()
+    val visibleThemes = remember(themeValues, entries, needle) {
+        themeValues.indices
+            .map { themeValues[it] to entries.getOrElse(it) { themeValues[it] } }
+            .filter { needle.isEmpty() || it.second.contains(needle, ignoreCase = true) }
+    }
 
     AppScaffold(title = stringResource(R.string.pref_theme), onBack = onBack) { padding ->
         LazyVerticalGrid(
@@ -73,12 +81,31 @@ fun ThemeScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            itemsIndexed(themeValues.asList()) { index, value ->
+            if (needle.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        text = stringResource(R.string.settings_search_filtered, needle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (visibleThemes.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        text = stringResource(R.string.settings_search_no_results),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 16.dp),
+                    )
+                }
+            }
+            items(visibleThemes) { (value, label) ->
                 val colors = remember(value) {
                     resolve_theme_colors(context, Config.getThemeId(resources, value))
                 }
                 ThemeCard(
-                    label = entries.getOrElse(index) { value },
+                    label = label,
                     colors = colors,
                     selected = value == current,
                     onClick = { repo.putString("theme", value) },

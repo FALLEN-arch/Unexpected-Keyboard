@@ -1,7 +1,9 @@
 package juloo.keyboard2.ui.settings
 
+import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -56,14 +58,99 @@ private enum class SettingsPage {
     HORIZONTAL_MARGINS,
 }
 
+/** A row that lives on a nested settings page, indexed for global search. */
+private data class NestedSearchEntry(
+    val title: String,
+    val page: SettingsPage,
+    @StringRes val section: Int,
+    /** Text that filters the destination page. Empty shows the whole page. */
+    val rowQuery: String,
+)
+
+/**
+ * Index of the rows shown on nested pages. Keeping it close to the pages
+ * themselves is enough: each entry only needs to point at a row title that the
+ * destination page can filter on.
+ */
+private fun nestedSearchIndex(
+    context: Context,
+    foldableDevice: Boolean,
+): List<NestedSearchEntry> {
+    val entries = ArrayList<NestedSearchEntry>()
+    fun row(
+        titleRes: Int,
+        page: SettingsPage,
+        sectionRes: Int,
+        rowQuery: String? = null,
+    ) {
+        val title = context.getString(titleRes)
+        entries += NestedSearchEntry(title, page, sectionRes, rowQuery ?: title)
+    }
+
+    // Layouts
+    row(R.string.pref_layouts_add, SettingsPage.LAYOUTS, R.string.settings_layouts_title)
+    row(R.string.pref_custom_layout_title, SettingsPage.LAYOUTS, R.string.settings_layouts_title)
+
+    // Extra keys: the destination page has no matching rows for these titles, so
+    // open the whole page instead of filtering it down to nothing.
+    row(
+        R.string.pref_extra_keys_custom,
+        SettingsPage.EXTRA_KEYS,
+        R.string.pref_extra_keys_title,
+        rowQuery = "",
+    )
+    row(
+        R.string.pref_extra_keys_internal,
+        SettingsPage.EXTRA_KEYS,
+        R.string.pref_extra_keys_title,
+        rowQuery = "",
+    )
+    row(
+        R.string.settings_add_custom_key,
+        SettingsPage.EXTRA_KEYS,
+        R.string.pref_extra_keys_title,
+        rowQuery = "",
+    )
+
+    // Themes
+    context.resources.getStringArray(R.array.pref_theme_entries).forEach {
+        entries += NestedSearchEntry(it, SettingsPage.THEME, R.string.pref_theme, it)
+    }
+
+    // Style pages holding several sliders
+    fun sliderPage(page: SettingsPage, titleRes: Int, settings: List<IntSliderSetting>) {
+        settings
+            .filter { !it.foldableOnly || foldableDevice }
+            .forEach { row(it.title, page, titleRes) }
+    }
+    sliderPage(SettingsPage.MARGINS, R.string.pref_margin_bottom_title, SettingsCatalog.margins)
+    sliderPage(
+        SettingsPage.KEYBOARD_HEIGHT,
+        R.string.pref_keyboard_height_title,
+        SettingsCatalog.keyboardHeights,
+    )
+    sliderPage(
+        SettingsPage.HORIZONTAL_MARGINS,
+        R.string.pref_horizontal_margin_title,
+        SettingsCatalog.horizontalMargins,
+    )
+    return entries
+}
+
 @Composable
 fun SettingsScreen(repo: SettingsRepository, foldableDevice: Boolean) {
     var pageName by rememberSaveable { mutableStateOf(SettingsPage.ROOT.name) }
+    var pageQuery by rememberSaveable { mutableStateOf("") }
     val page = SettingsPage.valueOf(pageName)
     val values by repo.values.collectAsStateWithLifecycle()
 
+    fun navigate(target: SettingsPage, query: String = "") {
+        pageQuery = query
+        pageName = target.name
+    }
+
     BackHandler(enabled = page != SettingsPage.ROOT) {
-        pageName = SettingsPage.ROOT.name
+        navigate(SettingsPage.ROOT)
     }
 
     when (page) {
@@ -71,22 +158,25 @@ fun SettingsScreen(repo: SettingsRepository, foldableDevice: Boolean) {
             repo = repo,
             values = values,
             foldableDevice = foldableDevice,
-            onNavigate = { pageName = it.name },
+            onNavigate = ::navigate,
         )
         SettingsPage.LAYOUTS -> LayoutsScreen(
             repo = repo,
             values = values,
-            onBack = { pageName = SettingsPage.ROOT.name },
+            initialQuery = pageQuery,
+            onBack = { navigate(SettingsPage.ROOT) },
         )
         SettingsPage.EXTRA_KEYS -> ExtraKeysScreen(
             repo = repo,
             values = values,
-            onBack = { pageName = SettingsPage.ROOT.name },
+            initialQuery = pageQuery,
+            onBack = { navigate(SettingsPage.ROOT) },
         )
         SettingsPage.THEME -> ThemeScreen(
             repo = repo,
             values = values,
-            onBack = { pageName = SettingsPage.ROOT.name },
+            initialQuery = pageQuery,
+            onBack = { navigate(SettingsPage.ROOT) },
         )
         SettingsPage.MARGINS -> IntSliderPage(
             repo = repo,
@@ -94,7 +184,8 @@ fun SettingsScreen(repo: SettingsRepository, foldableDevice: Boolean) {
             title = stringResource(R.string.pref_margin_bottom_title),
             settings = SettingsCatalog.margins,
             foldableDevice = foldableDevice,
-            onBack = { pageName = SettingsPage.ROOT.name },
+            query = pageQuery,
+            onBack = { navigate(SettingsPage.ROOT) },
         )
         SettingsPage.KEYBOARD_HEIGHT -> IntSliderPage(
             repo = repo,
@@ -102,7 +193,8 @@ fun SettingsScreen(repo: SettingsRepository, foldableDevice: Boolean) {
             title = stringResource(R.string.pref_keyboard_height_title),
             settings = SettingsCatalog.keyboardHeights,
             foldableDevice = foldableDevice,
-            onBack = { pageName = SettingsPage.ROOT.name },
+            query = pageQuery,
+            onBack = { navigate(SettingsPage.ROOT) },
         )
         SettingsPage.HORIZONTAL_MARGINS -> IntSliderPage(
             repo = repo,
@@ -110,7 +202,8 @@ fun SettingsScreen(repo: SettingsRepository, foldableDevice: Boolean) {
             title = stringResource(R.string.pref_horizontal_margin_title),
             settings = SettingsCatalog.horizontalMargins,
             foldableDevice = foldableDevice,
-            onBack = { pageName = SettingsPage.ROOT.name },
+            query = pageQuery,
+            onBack = { navigate(SettingsPage.ROOT) },
         )
     }
 }
@@ -120,17 +213,34 @@ private fun SettingsRoot(
     repo: SettingsRepository,
     values: Map<String, Any?>,
     foldableDevice: Boolean,
-    onNavigate: (SettingsPage) -> Unit,
+    onNavigate: (SettingsPage, String) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
     var confirmReset by remember { mutableStateOf(false) }
 
+    fun navigate(target: SettingsPage) = onNavigate(target, "")
+
     fun matches(vararg titles: Int): Boolean {
         val q = query.trim()
         return q.isEmpty() || titles.any {
             context.getString(it).contains(q, ignoreCase = true)
+        }
+    }
+
+    val nestedResults = remember(query, foldableDevice) {
+        val needle = query.trim()
+        if (needle.isEmpty()) {
+            emptyList()
+        } else {
+            nestedSearchIndex(context, foldableDevice)
+                .filter {
+                    it.title.contains(needle, ignoreCase = true) ||
+                        context.getString(it.section).contains(needle, ignoreCase = true)
+                }
+                .distinctBy { it.page to it.title }
+                .take(15)
         }
     }
 
@@ -229,7 +339,8 @@ private fun SettingsRoot(
         R.string.settings_backup_reset_title,
     )
     val anyVisible = layoutVisible || suggestionsVisible || typingVisible ||
-        behaviorVisible || styleVisible || clipboardVisible || backupVisible
+        behaviorVisible || styleVisible || clipboardVisible || backupVisible ||
+        nestedResults.isNotEmpty()
 
     AppScaffold(title = stringResource(R.string.settings_title)) { padding ->
         Column(
@@ -249,6 +360,21 @@ private fun SettingsRoot(
                 singleLine = true,
             )
 
+            if (nestedResults.isNotEmpty()) {
+                SettingsSection(title = stringResource(R.string.settings_search_results)) {
+                    nestedResults.forEach { result ->
+                        SettingsRow(
+                            title = result.title,
+                            summary = context.getString(
+                                R.string.settings_search_in_page,
+                                context.getString(result.section),
+                            ),
+                            onClick = { onNavigate(result.page, result.rowQuery) },
+                        )
+                    }
+                }
+            }
+
             if (query.isNotBlank() && !anyVisible) {
                 Text(
                     text = stringResource(R.string.settings_search_no_results),
@@ -263,13 +389,13 @@ private fun SettingsRoot(
                     if (matches(R.string.settings_layouts_title)) {
                         NavRow(
                             title = stringResource(R.string.settings_layouts_title),
-                            onClick = { onNavigate(SettingsPage.LAYOUTS) },
+                            onClick = { navigate(SettingsPage.LAYOUTS) },
                         )
                     }
                     if (matches(R.string.pref_extra_keys_title)) {
                         NavRow(
                             title = stringResource(R.string.pref_extra_keys_title),
-                            onClick = { onNavigate(SettingsPage.EXTRA_KEYS) },
+                            onClick = { navigate(SettingsPage.EXTRA_KEYS) },
                         )
                     }
                     SettingsCatalog.layout.filter { matches(it.title) }.forEach {
@@ -412,7 +538,7 @@ private fun SettingsRoot(
                         NavRow(
                             title = stringResource(R.string.pref_theme),
                             summary = theme_label(context, values.prefString("theme", "system")),
-                            onClick = { onNavigate(SettingsPage.THEME) },
+                            onClick = { navigate(SettingsPage.THEME) },
                         )
                     }
                     SettingsCatalog.styleIntSliders.filter { matches(it.title) }.forEach {
@@ -421,19 +547,19 @@ private fun SettingsRoot(
                     if (matches(R.string.pref_margin_bottom_title)) {
                         NavRow(
                             title = stringResource(R.string.pref_margin_bottom_title),
-                            onClick = { onNavigate(SettingsPage.MARGINS) },
+                            onClick = { navigate(SettingsPage.MARGINS) },
                         )
                     }
                     if (matches(R.string.pref_keyboard_height_title)) {
                         NavRow(
                             title = stringResource(R.string.pref_keyboard_height_title),
-                            onClick = { onNavigate(SettingsPage.KEYBOARD_HEIGHT) },
+                            onClick = { navigate(SettingsPage.KEYBOARD_HEIGHT) },
                         )
                     }
                     if (matches(R.string.pref_horizontal_margin_title)) {
                         NavRow(
                             title = stringResource(R.string.pref_horizontal_margin_title),
-                            onClick = { onNavigate(SettingsPage.HORIZONTAL_MARGINS) },
+                            onClick = { navigate(SettingsPage.HORIZONTAL_MARGINS) },
                         )
                     }
                     if (matches(R.string.pref_one_handed_title)) {
@@ -630,8 +756,15 @@ private fun IntSliderPage(
     title: String,
     settings: List<IntSliderSetting>,
     foldableDevice: Boolean,
+    query: String,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val needle = query.trim()
+    val visibleSettings = settings
+        .filter { !it.foldableOnly || foldableDevice }
+        .filter { needle.isEmpty() || context.getString(it.title).contains(needle, true) }
+
     AppScaffold(title = title, onBack = onBack) { padding ->
         Column(
             modifier = Modifier
@@ -639,9 +772,23 @@ private fun IntSliderPage(
                 .padding(padding)
                 .verticalScroll(rememberScrollState()),
         ) {
-            settings
-                .filter { !it.foldableOnly || foldableDevice }
-                .forEach { IntSliderSettingRow(repo, values, it) }
+            if (needle.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.settings_search_filtered, needle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                )
+            }
+            if (visibleSettings.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.settings_search_no_results),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                )
+            }
+            visibleSettings.forEach { IntSliderSettingRow(repo, values, it) }
             Spacer(Modifier.height(24.dp))
         }
     }

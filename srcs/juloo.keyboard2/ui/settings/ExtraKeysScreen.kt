@@ -45,6 +45,7 @@ import juloo.keyboard2.ui.components.TextInputDialog
 fun ExtraKeysScreen(
     repo: SettingsRepository,
     values: Map<String, Any?>,
+    initialQuery: String = "",
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -53,7 +54,7 @@ fun ExtraKeysScreen(
     val customKeys = remember(values) {
         CustomExtraKeysPreference.load_items(repo.prefs).toList()
     }
-    var search by rememberSaveable { mutableStateOf("") }
+    var search by rememberSaveable(initialQuery) { mutableStateOf(initialQuery) }
     var customDialogOpen by remember { mutableStateOf(false) }
     var customDialogIndex by remember { mutableStateOf(-1) }
     var customDialogText by remember { mutableStateOf("") }

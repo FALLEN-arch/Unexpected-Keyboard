@@ -56,7 +56,25 @@ public class EmojiGroupButtonsBar extends LinearLayout
       if (event.getAction() != MotionEvent.ACTION_DOWN)
         return false;
       get_emoji_grid().setEmojiGroup(_group_id);
+      clear_search();
       return true;
     }
+  }
+
+  /** Browsing a group leaves search mode: the field and its bottom row reset. */
+  private void clear_search()
+  {
+    View pane = getParent() instanceof ViewGroup ? (ViewGroup)getParent() : null;
+    if (pane == null)
+      return;
+    View search = pane.findViewById(R.id.emoji_search);
+    if (!(search instanceof android.widget.EditText))
+      return;
+    android.widget.EditText field = (android.widget.EditText)search;
+    if (field.getText().length() == 0)
+      return;
+    field.setText("");
+    field.clearFocus();
+    field.setFocusableInTouchMode(false);
   }
 }

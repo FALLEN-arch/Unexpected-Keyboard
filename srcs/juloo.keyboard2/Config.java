@@ -98,6 +98,9 @@ public final class Config
   /** Whether to show the dictionary switching button in the candidates view. */
   public boolean should_show_dictionary_switch = false;
   public IKeyEventHandler handler;
+  /** Non-null while the emoji search field is focused. Typed keys are routed
+      there instead of the editor. */
+  public IEmojiSearch emoji_search_handler = null;
   public boolean orientation_landscape = false;
   public boolean foldable_unfolded = false;
   public boolean wide_screen = false;
@@ -351,6 +354,12 @@ public final class Config
     public void key_up(KeyValue value, Pointers.Modifiers mods);
     public void mods_changed(Pointers.Modifiers mods);
     public void suggestion_entered(String text);
+  }
+
+  public static interface IEmojiSearch
+  {
+    /** Returns whether the key was consumed. */
+    public boolean key_up(KeyValue value);
   }
 
   /** Config migrations. */

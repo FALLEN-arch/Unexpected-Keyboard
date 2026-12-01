@@ -104,6 +104,10 @@ public final class KeyEventHandler
   {
     if (key == null)
       return;
+    // The emoji search field owns typed keys while it has focus.
+    if (_config.emoji_search_handler != null
+        && _config.emoji_search_handler.key_up(key))
+      return;
     _next_last_action = LastAction.OTHER;
     Pointers.Modifiers old_mods = _mods;
     update_meta_state(mods);

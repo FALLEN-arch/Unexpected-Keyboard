@@ -9,6 +9,7 @@ import android.view.KeyEvent
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,32 +18,39 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -59,6 +67,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import juloo.keyboard2.DirectBootAwarePreferences
 import juloo.keyboard2.R
 import juloo.keyboard2.ui.components.AppScaffold
 
@@ -82,6 +91,34 @@ fun LauncherScreen(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Show the guided setup only on the first run. Anyone who already enabled
+    // the keyboard is treated as an existing user: the checklist below still
+    // covers the remaining steps without interrupting them.
+    val onboardingPrefs = remember {
+        runCatching { DirectBootAwarePreferences.get_shared_preferences(context) }.getOrNull()
+    }
+    var showOnboarding by rememberSaveable {
+        mutableStateOf(
+            onboardingPrefs?.getBoolean("onboarding_done", false) != true && !imeEnabled,
+        )
+    }
+
+    fun completeOnboarding() {
+        onboardingPrefs?.edit()?.putBoolean("onboarding_done", true)?.apply()
+        showOnboarding = false
+    }
+
+    if (showOnboarding) {
+        OnboardingFlow(
+            imeEnabled = imeEnabled,
+            imeSelected = imeSelected,
+            onEnable = onEnableKeyboard,
+            onSelect = onSelectKeyboard,
+            onDone = { completeOnboarding() },
+        )
+        return
     }
 
     AppScaffold(
@@ -183,36 +220,7 @@ fun LauncherScreen(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
-            var tryHereText by rememberSaveable { mutableStateOf("") }
-            var keyLabel by rememberSaveable { mutableStateOf("") }
-            OutlinedTextField(
-                value = tryHereText,
-                onValueChange = { tryHereText = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 8.dp)
-                    .onPreviewKeyEvent { event ->
-                        if (event.type == KeyEventType.KeyDown) {
-                            val native = event.nativeKeyEvent
-                            if (native.keyCode != KeyEvent.KEYCODE_BACK &&
-                                !KeyEvent.isModifierKey(native.keyCode)
-                            ) {
-                                keyLabel = format_key_event(native)
-                            }
-                        }
-                        false
-                    },
-                label = { Text(stringResource(R.string.launcher_tryhere_hint)) },
-                singleLine = true,
-            )
-            if (keyLabel.isNotEmpty()) {
-                Text(
-                    text = keyLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
-            }
+            TryHereField(Modifier.padding(horizontal = 24.dp))
 
             Spacer(Modifier.size(24.dp))
 
@@ -240,6 +248,189 @@ fun LauncherScreen(
             )
 
             Spacer(Modifier.size(32.dp))
+        }
+    }
+}
+
+@Composable
+private fun OnboardingFlow(
+    imeEnabled: Boolean,
+    imeSelected: Boolean,
+    onEnable: () -> Unit,
+    onSelect: () -> Unit,
+    onDone: () -> Unit,
+) {
+    var step by rememberSaveable { mutableIntStateOf(0) }
+    val totalSteps = 3
+    val canContinue = when (step) {
+        0 -> imeEnabled
+        1 -> imeSelected
+        else -> true
+    }
+
+    AppScaffold(
+        title = stringResource(R.string.onboarding_title),
+        actions = {
+            TextButton(onClick = onDone) {
+                Text(stringResource(R.string.onboarding_skip))
+            }
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.onboarding_step, step + 1, totalSteps),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                repeat(totalSteps) { index ->
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(
+                                if (index <= step) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                    )
+                }
+            }
+
+            ElevatedCard {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = (step + 1).toString(),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                    }
+                    Text(
+                        text = when (step) {
+                            0 -> stringResource(R.string.launcher_step_enable)
+                            1 -> stringResource(R.string.launcher_step_select)
+                            else -> stringResource(R.string.launcher_tryhere)
+                        },
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    Text(
+                        text = when (step) {
+                            0 -> stringResource(R.string.launcher_step_enable_summary)
+                            1 -> stringResource(R.string.launcher_step_select_summary)
+                            else -> stringResource(R.string.onboarding_try_summary)
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    when (step) {
+                        0 -> StepAction(
+                            done = imeEnabled,
+                            actionLabel = stringResource(R.string.launcher_step_open),
+                            onAction = onEnable,
+                        )
+                        1 -> StepAction(
+                            done = imeSelected,
+                            actionLabel = stringResource(R.string.launcher_step_choose),
+                            onAction = onSelect,
+                        )
+                        else -> TryHereField()
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (step > 0) {
+                    OutlinedButton(onClick = { step-- }) {
+                        Text(stringResource(R.string.onboarding_back))
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                Button(
+                    onClick = {
+                        if (step < totalSteps - 1) step++ else onDone()
+                    },
+                    enabled = canContinue,
+                ) {
+                    Text(
+                        stringResource(
+                            if (step < totalSteps - 1) R.string.onboarding_continue
+                            else R.string.onboarding_finish
+                        )
+                    )
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun StepAction(done: Boolean, actionLabel: String, onAction: () -> Unit) {
+    if (done) {
+        Text(
+            text = stringResource(R.string.launcher_step_on),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    } else {
+        FilledTonalButton(onClick = onAction) {
+            Text(actionLabel)
+        }
+    }
+}
+
+@Composable
+private fun TryHereField(modifier: Modifier = Modifier) {
+    var tryHereText by rememberSaveable { mutableStateOf("") }
+    var keyLabel by rememberSaveable { mutableStateOf("") }
+    Column(modifier = modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = tryHereText,
+            onValueChange = { tryHereText = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp)
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown) {
+                        val native = event.nativeKeyEvent
+                        if (native.keyCode != KeyEvent.KEYCODE_BACK &&
+                            !KeyEvent.isModifierKey(native.keyCode)
+                        ) {
+                            keyLabel = format_key_event(native)
+                        }
+                    }
+                    false
+                },
+            label = { Text(stringResource(R.string.launcher_tryhere_hint)) },
+            singleLine = true,
+        )
+        if (keyLabel.isNotEmpty()) {
+            Text(
+                text = keyLabel,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }

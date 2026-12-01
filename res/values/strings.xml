@@ -180,6 +180,7 @@
     <string name="settings_add_custom_key">Add a custom key</string>
     <string name="settings_custom_key_label">Key definition</string>
     <string name="settings_custom_layout_invalid">Invalid layout</string>
+    <string name="settings_custom_layout_preview">Preview</string>
     <string name="settings_clipboard_hint">Clipboard history can also be toggled from the clipboard pane of the keyboard.</string>
     <string name="dictionaries_title">Dictionaries</string>
     <string name="dictionaries_device_languages">Your languages</string>
@@ -193,6 +194,12 @@
     <string name="pref_key_sound_summary">Play the system keyboard click when typing</string>
     <string name="settings_search_settings">Search settings</string>
     <string name="settings_search_no_results">No matching settings</string>
+    <string name="settings_search_results">Other settings</string>
+    <string name="settings_search_in_page">In %1$s</string>
+    <string name="settings_search_filtered">Showing matches for “%1$s”</string>
+    <string name="emoji_search_hint">Search emojis</string>
+    <string name="emoji_search_clear">Clear search</string>
+    <string name="emoji_search_no_results">No matching emojis</string>
 
     <string name="settings_backup_section">Backup &amp; reset</string>
     <string name="settings_backup_export_title">Export settings</string>
@@ -219,6 +226,13 @@
     <string name="launcher_step_open">Open</string>
     <string name="launcher_step_choose">Choose</string>
     <string name="launcher_setup_done">You are all set. Start typing anywhere.</string>
+    <string name="onboarding_title">Set up Unexpected Keyboard</string>
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_try_summary">Type in the field below. Every key has extra symbols around it: swipe toward a corner to type them.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_finish">Start typing</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_back">Back</string>
 
     <string name="pref_one_handed_title">One-handed mode</string>
     <string name="pref_one_handed_off">Off</string>

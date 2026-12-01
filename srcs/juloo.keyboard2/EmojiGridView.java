@@ -27,6 +27,9 @@ public class EmojiGridView extends GridView
 
   private List<Emoji> _emojiArray;
   private HashMap<Emoji, Integer> _lastUsed;
+  private int _currentGroup = 0;
+  /** Empty when the grid shows a group instead of search results. */
+  private String _search = "";
 
   /*
    ** TODO: adapt column width and emoji size
@@ -54,7 +57,26 @@ public class EmojiGridView extends GridView
 
   public void setEmojiGroup(int group)
   {
+    _currentGroup = group;
+    _search = "";
     _emojiArray = (group == GROUP_LAST_USE) ? getLastEmojis() : Emoji.getEmojisByGroup(group);
+    setAdapter(new EmojiViewAdpater(getContext(), _emojiArray));
+  }
+
+  /** Shows emojis whose name matches [query]. An empty query restores the
+      current group. */
+  public void setSearch(String query)
+  {
+    _search = query == null ? "" : query.trim();
+    if (_search.isEmpty())
+    {
+      _emojiArray = (_currentGroup == GROUP_LAST_USE)
+        ? getLastEmojis() : Emoji.getEmojisByGroup(_currentGroup);
+    }
+    else
+    {
+      _emojiArray = Emoji.search(_search);
+    }
     setAdapter(new EmojiViewAdpater(getContext(), _emojiArray));
   }
 

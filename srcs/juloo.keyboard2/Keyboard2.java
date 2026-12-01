@@ -9,7 +9,9 @@ import android.inputmethodservice.InputMethodService;
 import android.os.Build.VERSION;
 import android.os.Handler;
 import android.os.IBinder;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.util.LogPrinter;
 import android.view.*;
@@ -17,6 +19,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.InputMethodSubtype;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import java.util.AbstractMap.SimpleEntry;
@@ -49,10 +52,61 @@ public class Keyboard2 extends InputMethodService
   /** Installed and current locales. */
   private Dictionaries _dictionaries;
   private ViewGroup _emojiPane = null;
+  private EditText _emoji_search_field = null;
+  private Keyboard2View _emoji_bottom_keyboard = null;
   private ViewGroup _clipboard_pane = null;
   private Handler _handler;
 
   private Config _config;
+
+  /** Receives typed keys while the emoji search field is focused. */
+  private final Config.IEmojiSearch _emoji_search_handler = new Config.IEmojiSearch()
+  {
+    public boolean key_up(KeyValue key)
+    {
+      EditText field = _emoji_search_field;
+      if (field == null)
+        return false;
+      switch (key.getKind())
+      {
+        case Char:
+          field.append(String.valueOf(key.getChar()));
+          return true;
+        case String:
+          field.append(key.getString());
+          return true;
+        case Editing:
+          switch (key.getEditing())
+          {
+            case BACKSPACE:
+              delete_last_codepoint(field);
+              return true;
+            case DELETE_WORD:
+              field.setText("");
+              return true;
+            case SPACE_BAR:
+              field.append(" ");
+              return true;
+            default:
+              return false;
+          }
+        case Keyevent:
+          if (key.getKeyevent() == KeyEvent.KEYCODE_DEL)
+          {
+            delete_last_codepoint(field);
+            return true;
+          }
+          if (key.getKeyevent() == KeyEvent.KEYCODE_ENTER)
+          {
+            field.clearFocus();
+            return true;
+          }
+          return false;
+        default:
+          return false;
+      }
+    }
+  };
 
   private FoldStateTracker _foldStateTracker;
 
@@ -232,6 +286,9 @@ public class Keyboard2 extends InputMethodService
     {
       create_keyboard_view();
       _emojiPane = null;
+      _emoji_search_field = null;
+      _emoji_bottom_keyboard = null;
+      _config.emoji_search_handler = null;
       _clipboard_pane = null;
       setInputView(_keyboard_container_view);
     }
@@ -279,6 +336,12 @@ public class Keyboard2 extends InputMethodService
   @Override
   public void setInputView(View v)
   {
+    if (_emojiPane != null && v != _emojiPane && _emoji_search_field != null)
+    {
+      _emoji_search_field.clearFocus();
+      if (_config != null)
+        _config.emoji_search_handler = null;
+    }
     ViewParent parent = v.getParent();
     if (parent != null && parent instanceof ViewGroup)
       ((ViewGroup)parent).removeView(v);
@@ -447,7 +510,10 @@ public class Keyboard2 extends InputMethodService
 
         case SWITCH_EMOJI:
           if (_emojiPane == null)
+          {
             _emojiPane = (ViewGroup)inflate_view(R.layout.emoji_pane);
+            setup_emoji_pane(_emojiPane);
+          }
           setInputView(_emojiPane);
           break;
 
@@ -579,6 +645,72 @@ public class Keyboard2 extends InputMethodService
   private IBinder getConnectionToken()
   {
     return getWindow().getWindow().getAttributes().token;
+  }
+
+  private void setup_emoji_pane(ViewGroup pane)
+  {
+    _emoji_search_field = pane.findViewById(R.id.emoji_search);
+    _emoji_bottom_keyboard = pane.findViewById(R.id.emoji_bottom_keyboard);
+    EmojiGridView grid = pane.findViewById(R.id.emoji_grid);
+    View clear = pane.findViewById(R.id.emoji_search_clear);
+    View noResults = pane.findViewById(R.id.emoji_no_results);
+    if (_emoji_search_field == null || _emoji_bottom_keyboard == null || grid == null)
+      return;
+    if (noResults != null)
+      grid.setEmptyView(noResults);
+    _emoji_search_field.setShowSoftInputOnFocus(false);
+    _emoji_search_field.addTextChangedListener(new TextWatcher()
+    {
+      public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+      public void onTextChanged(CharSequence s, int start, int before, int count) {}
+      public void afterTextChanged(Editable s)
+      {
+        grid.setSearch(s.toString());
+      }
+    });
+    _emoji_search_field.setOnClickListener(v ->
+    {
+      _emoji_search_field.setFocusableInTouchMode(true);
+      _emoji_search_field.requestFocus();
+      _emoji_search_field.setSelection(_emoji_search_field.getText().length());
+    });
+    _emoji_search_field.setOnFocusChangeListener((v, hasFocus) ->
+        set_emoji_search_active(hasFocus));
+    if (clear != null)
+      clear.setOnClickListener(v ->
+      {
+        _emoji_search_field.setText("");
+        _emoji_search_field.clearFocus();
+        _emoji_search_field.setFocusableInTouchMode(false);
+      });
+  }
+
+  /** Swaps the small bottom row for a letter layout while searching. */
+  private void set_emoji_search_active(boolean active)
+  {
+    if (_config == null || _emoji_bottom_keyboard == null)
+      return;
+    if (active)
+    {
+      _config.emoji_search_handler = _emoji_search_handler;
+      _emoji_bottom_keyboard.setKeyboard(
+          KeyboardData.load(getResources(), R.xml.emoji_search_row));
+    }
+    else
+    {
+      _config.emoji_search_handler = null;
+      _emoji_bottom_keyboard.setKeyboard(
+          KeyboardData.load(getResources(), R.xml.emoji_bottom_row));
+    }
+  }
+
+  private static void delete_last_codepoint(EditText field)
+  {
+    Editable text = field.getText();
+    int len = text.length();
+    if (len == 0)
+      return;
+    text.delete(Character.offsetByCodePoints(text, len, -1), len);
   }
 
   private View inflate_view(int layout)
