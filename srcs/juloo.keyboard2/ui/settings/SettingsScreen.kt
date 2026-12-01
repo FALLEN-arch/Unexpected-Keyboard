@@ -141,7 +141,11 @@ private fun nestedSearchIndex(
 fun SettingsScreen(repo: SettingsRepository, foldableDevice: Boolean) {
     var pageName by rememberSaveable { mutableStateOf(SettingsPage.ROOT.name) }
     var pageQuery by rememberSaveable { mutableStateOf("") }
-    val page = SettingsPage.valueOf(pageName)
+    // Kept above the page switch so returning from a result restores the search.
+    var rootQuery by rememberSaveable { mutableStateOf("") }
+    val page = remember(pageName) {
+        runCatching { SettingsPage.valueOf(pageName) }.getOrDefault(SettingsPage.ROOT)
+    }
     val values by repo.values.collectAsStateWithLifecycle()
 
     fun navigate(target: SettingsPage, query: String = "") {
@@ -158,6 +162,8 @@ fun SettingsScreen(repo: SettingsRepository, foldableDevice: Boolean) {
             repo = repo,
             values = values,
             foldableDevice = foldableDevice,
+            query = rootQuery,
+            onQueryChange = { rootQuery = it },
             onNavigate = ::navigate,
         )
         SettingsPage.LAYOUTS -> LayoutsScreen(
@@ -213,11 +219,12 @@ private fun SettingsRoot(
     repo: SettingsRepository,
     values: Map<String, Any?>,
     foldableDevice: Boolean,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onNavigate: (SettingsPage, String) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var query by rememberSaveable { mutableStateOf("") }
     var confirmReset by remember { mutableStateOf(false) }
 
     fun navigate(target: SettingsPage) = onNavigate(target, "")
@@ -351,7 +358,7 @@ private fun SettingsRoot(
         ) {
             OutlinedTextField(
                 value = query,
-                onValueChange = { query = it },
+                onValueChange = onQueryChange,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
