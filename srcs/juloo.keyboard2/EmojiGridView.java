@@ -85,7 +85,7 @@ public class EmojiGridView extends GridView
     Config config = Config.globalConfig();
     Integer used = _lastUsed.get(_emojiArray.get(pos));
     _lastUsed.put(_emojiArray.get(pos), (used == null) ? 1 : used.intValue() + 1);
-    config.handler.key_up(_emojiArray.get(pos).kv(), Pointers.Modifiers.EMPTY);
+    config.handler.key_up_from_emoji_pane(_emojiArray.get(pos).kv());
     saveLastUsed(); // TODO: opti
   }
 

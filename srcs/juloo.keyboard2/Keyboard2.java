@@ -96,6 +96,8 @@ public class Keyboard2 extends InputMethodService
             delete_last_codepoint(field);
             return true;
           }
+          if (key.getKeyevent() == KeyEvent.KEYCODE_FORWARD_DEL)
+            return true; // The cursor stays at the end while typing.
           if (key.getKeyevent() == KeyEvent.KEYCODE_ENTER)
           {
             field.clearFocus();

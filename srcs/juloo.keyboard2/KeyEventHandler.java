@@ -102,10 +102,23 @@ public final class KeyEventHandler
   @Override
   public void key_up(KeyValue key, Pointers.Modifiers mods)
   {
+    key_up(key, mods, false);
+  }
+
+  /** An emoji picked from the pane must reach the app even while the search
+      field has focus, so it bypasses [Config.IEmojiSearch]. */
+  @Override
+  public void key_up_from_emoji_pane(KeyValue key)
+  {
+    key_up(key, Pointers.Modifiers.EMPTY, true);
+  }
+
+  private void key_up(KeyValue key, Pointers.Modifiers mods, boolean from_emoji_pane)
+  {
     if (key == null)
       return;
     // The emoji search field owns typed keys while it has focus.
-    if (_config.emoji_search_handler != null
+    if (!from_emoji_pane && _config.emoji_search_handler != null
         && _config.emoji_search_handler.key_up(key))
       return;
     _next_last_action = LastAction.OTHER;

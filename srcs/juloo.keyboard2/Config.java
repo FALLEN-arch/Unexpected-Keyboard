@@ -352,6 +352,8 @@ public final class Config
   {
     public void key_down(KeyValue value, boolean is_swipe);
     public void key_up(KeyValue value, Pointers.Modifiers mods);
+    /** Insert a key picked from the emoji pane, bypassing emoji search. */
+    public void key_up_from_emoji_pane(KeyValue value);
     public void mods_changed(Pointers.Modifiers mods);
     public void suggestion_entered(String text);
   }
