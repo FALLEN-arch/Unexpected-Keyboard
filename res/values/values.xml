@@ -13,17 +13,20 @@
   <dimen name="candidates_btn_width">25dp</dimen>
   <!-- Will be overwritten automatically by Gradle for the debug build variant -->
   <bool name="debug_logs">false</bool>
-  <!-- Color fallback for the Monet themes on Android API < 31. This makes the
-       Monet themes very similar to the "Dark" and "Light" themes. -->
-  <color name="system_accent1_400">#3399ff</color>
-  <color name="system_accent1_600">#33ccff</color>
-  <color name="system_neutral1_0">#ffffff</color>
-  <color name="system_neutral1_100">#e3e3e3</color>
-  <color name="system_neutral1_200">#bfbfbf</color>
-  <color name="system_neutral1_400">#cccccc</color>
-  <color name="system_neutral1_50">#cccccc</color>
-  <color name="system_neutral1_500">#333333</color>
-  <color name="system_neutral1_700">#3d3d3d</color>
-  <color name="system_neutral1_800">#333333</color>
-  <color name="system_neutral1_900">#1b1b1b</color>
+  <!-- Monet theme colors. values-v31 overrides these with the wallpaper
+       palette; older devices get the branded lime fallback. -->
+  <color name="monet_light_keyboard">#e8ebdb</color>
+  <color name="monet_light_key">#ffffff</color>
+  <color name="monet_light_action">#f1f4e7</color>
+  <color name="monet_light_label">#161a0f</color>
+  <color name="monet_light_activated">#405700</color>
+  <color name="monet_light_locked">#2e7d32</color>
+  <color name="monet_light_sublabel">#59604c</color>
+  <color name="monet_dark_keyboard">#0f110b</color>
+  <color name="monet_dark_key">#23261b</color>
+  <color name="monet_dark_action">#191c13</color>
+  <color name="monet_dark_label">#f4f6e9</color>
+  <color name="monet_dark_activated">#d6f87a</color>
+  <color name="monet_dark_locked">#7bea9a</color>
+  <color name="monet_dark_sublabel">#b6bcab</color>
 </resources>
