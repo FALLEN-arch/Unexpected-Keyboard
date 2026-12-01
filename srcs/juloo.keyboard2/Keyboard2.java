@@ -671,11 +671,16 @@ public class Keyboard2 extends InputMethodService
         grid.setSearch(s.toString());
       }
     });
-    _emoji_search_field.setOnClickListener(v ->
+    // The field is not focusable until touched, so inflating the pane cannot
+    // steal keys from the app.
+    _emoji_search_field.setOnTouchListener((v, event) ->
     {
+      if (event.getAction() != MotionEvent.ACTION_DOWN)
+        return true;
       _emoji_search_field.setFocusableInTouchMode(true);
       _emoji_search_field.requestFocus();
       _emoji_search_field.setSelection(_emoji_search_field.getText().length());
+      return true;
     });
     _emoji_search_field.setOnFocusChangeListener((v, hasFocus) ->
         set_emoji_search_active(hasFocus));
