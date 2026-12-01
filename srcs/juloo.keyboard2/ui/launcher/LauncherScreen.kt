@@ -22,7 +22,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -79,7 +78,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -225,6 +223,21 @@ fun LauncherScreen(
     }
 }
 
+// The launcher icon is an adaptive-icon XML resource and painterResource() only
+// renders vectors and bitmaps, so it is resolved through an ImageView instead.
+@Composable
+private fun AppIcon(modifier: Modifier = Modifier) {
+    AndroidView(
+        factory = { context ->
+            ImageView(context).apply {
+                setImageResource(R.mipmap.ic_launcher)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+            }
+        },
+        modifier = modifier.clip(CircleShape),
+    )
+}
+
 @Composable
 private fun HeroCard(imeEnabled: Boolean, imeSelected: Boolean) {
     Box(
@@ -237,11 +250,7 @@ private fun HeroCard(imeEnabled: Boolean, imeSelected: Boolean) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(
-                    painter = painterResource(R.mipmap.ic_launcher),
-                    contentDescription = null,
-                    modifier = Modifier.size(54.dp),
-                )
+                AppIcon(modifier = Modifier.size(54.dp))
                 Spacer(Modifier.width(14.dp))
                 Column {
                     Text(
